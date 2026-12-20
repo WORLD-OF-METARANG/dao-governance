@@ -1,250 +1,215 @@
-<div align="center">
+<!-- METARANG-7LANG-HEADER-START -->
+<div dir="ltr" lang="en-US" itemscope itemtype="https://schema.org/SoftwareSourceCode">
+  <meta itemprop="name" content="WORLD-OF-METARANG / dao-governance" />
+  <meta itemprop="codeRepository" content="https://github.com/WORLD-OF-METARANG/dao-governance" />
+  <meta itemprop="programmingLanguage" content="TypeScript 5.7.2 + Cloudflare Workers (`wrangler@^3.109.0`) + Durable Objects SQLite (`ImpactEngineDO`) + Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct`) + GitHub Discussions / `repository_dispatch` bridge" />
+  <meta itemprop="version" content="AUDIT-v2026.12.19-R3" />
+  <meta itemprop="inLanguage" content="en-US" />
 
-# 🏛️ Metaverse-Rang-Public-Decision-DAO
-### Decentralized Governance (DAO) Infrastructure, "Had-e-Tasar" Impact Engine (v2), and Public Decision Automation
+![Audit Version](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-audit-version.svg) ![40-Repo Readiness](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-stability.svg) ![8 Operational Flows](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-operational-flows.svg)
 
-[![Organization](https://img.shields.io/badge/Organization-iranpsc-181717?style=for-the-badge&logo=github)](https://github.com/iranpsc/Metaverse-Rang-Public-Decision-DAO)
-[![Charter Version](https://img.shields.io/badge/Executive_Charter-v2.0.0-7057ff?style=for-the-badge)](https://github.com/iranpsc/Metaverse-Rang-Public-Decision-DAO/discussions)
-[![Consensus Engine](https://img.shields.io/badge/Edge_Consensus-Cloudflare_Workers_%26_AI-f38020?style=for-the-badge&logo=cloudflare)](https://workers.cloudflare.com/)
-[![Tokenomics](https://img.shields.io/badge/Tokenomics-PSC_Exponential_Decay-f59e0b?style=for-the-badge)](#4-psc-tokenomics-integration--automated-reward-distribution)
-[![Security](https://img.shields.io/badge/Security-ZKP_%26_Anti--Collusion-d93f0b?style=for-the-badge)](#5-three-layer-anti-collusion-shield--zkp-privacy)
-[![License: MIT](https://img.shields.io/badge/License-MIT-008672?style=for-the-badge)](./LICENSE)
+**Official Languages (7/7):** [English](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/README.md) · [فارسی](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.fa.md) · [العربية](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.ar.md) · [Русский](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.ru.md) · [简体中文](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.zh.md) · [Türkçe](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.tr.md) · [日本語](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.ja.md)
+> **Governance Role (`blockchain-cryptography` · `REPO-037`):** Off-chain edge consensus, 13-tier **Had-e-Tasar** (Impact Limit) engine, and automated GitHub delegation bridge for **World of MetaRang** (`REPO-037`, `Metaverse-Rang-Public-Decision-DAO`). Implemented entirely as a Cloudflare Worker + SQLite Durable Object (`workers/index.ts`, `704` LOC, `ImpactEngineDO`) with Workers AI (`@cf/meta/llama-3.1-8b-instruct`) semantic tier validation and **zero on-chain Solidity Governor/Timelock/ERC20Votes contracts** on disk. Four-layer forensics uncovered **1 CRITICAL & 2 HIGH defects**: `SEC-DAO-01` (**CRITICAL** — `Env.METARANG_SSO_SECRET` is declared at line 15 and never verified anywhere; self-asserted `ssoConnected`, `citizenId`, `walletAddress`, and `voterLevel: 13` let any anonymous caller forge unlimited Tier-13 Legislator `16,369`-unit votes), `SEC-DAO-02` (**HIGH** — unconditional overwrite of active `decision:${decisionId}`, untrusted client `ipHash` bypassing Sybil detection, permanent creator deadlock on `FLAGGED_COLLUSION`, `> 0` vs `>= 1` margin, and dead `iranpsc` `repository_dispatch` target), and `SEC-DAO-03` (**HIGH** — prompt-injectable fail-open AI guardrail and 3-way governance split vs `contracts-citizen-levels/HadETasarEngine.sol` `16,896` & `token-psd/PSD.sol` `SimpleDAO`).
+<!-- METARANG-7LANG-HEADER-END -->
 
-**Bridging Multi-Channel Citizen Consensus Across the Metaverse & Messengers with Automated Open-Source Execution on GitHub**
+# `WORLD-OF-METARANG / dao-governance` (Public Decision DAO — Edge Consensus & `Had-e-Tasar` Engine v2.0)
 
-[Explore Discussions (Create Decisions)](https://github.com/iranpsc/Metaverse-Rang-Public-Decision-DAO/discussions) • [Explore Issues (Approved Tasks)](https://github.com/iranpsc/Metaverse-Rang-Public-Decision-DAO/issues) • [MetaRang Platform](https://metarang.com)
+Off-chain edge consensus, 13-tier **Had-e-Tasar** (Impact Limit) engine, and automated GitHub delegation bridge for **World of MetaRang** (`REPO-037`, `Metaverse-Rang-Public-Decision-DAO`). Implemented entirely as a Cloudflare Worker + SQLite Durable Object (`workers/index.ts`, `704` LOC, `ImpactEngineDO`) with Workers AI (`@cf/meta/llama-3.1-8b-instruct`) semantic tier validation and **zero on-chain Solidity Governor/Timelock/ERC20Votes contracts** on disk. Four-layer forensics uncovered **1 CRITICAL & 2 HIGH defects**: `SEC-DAO-01` (**CRITICAL** — `Env.METARANG_SSO_SECRET` is declared at line 15 and never verified anywhere; self-asserted `ssoConnected`, `citizenId`, `walletAddress`, and `voterLevel: 13` let any anonymous caller forge unlimited Tier-13 Legislator `16,369`-unit votes), `SEC-DAO-02` (**HIGH** — unconditional overwrite of active `decision:${decisionId}`, untrusted client `ipHash` bypassing Sybil detection, permanent creator deadlock on `FLAGGED_COLLUSION`, `> 0` vs `>= 1` margin, and dead `iranpsc` `repository_dispatch` target), and `SEC-DAO-03` (**HIGH** — prompt-injectable fail-open AI guardrail and 3-way governance split vs `contracts-citizen-levels/HadETasarEngine.sol` `16,896` & `token-psd/PSD.sol` `SimpleDAO`).
 
-</div>
-
----
-
-## 1. Overview & Strategic Vision
-
-The **`Metaverse-Rang-Public-Decision-DAO`** repository serves as the core decentralized governance and Creator Economy infrastructure for the **MetaRang** parallel metaverse ecosystem[cite: 1]. It replaces traditional hierarchical management with a dynamic, meritocratic, and agentic governance protocol powered by **"Had-e-Tasar" (Impact Limit)**—a consumable and rechargeable digital credit unit assigned to every citizen to measure real-time influence and participation[cite: 1].
-
-### Core Objectives of Version 2.0:
-* **100% Decentralized Open-Source Governance:** Enacting foundational laws, approving executive charters, prioritizing technical development backlogs, ranking educational content, and validating 3D digital assets exclusively through citizen voting[cite: 1].
-* **Off-Git Consensus, On-Git Automated Execution:** Aggregating citizen votes across all ecosystem touchpoints (the MetaRang frontend, Telegram Mini-Apps/Polls, and Bale Mini-Apps/Polls) and automatically converting approved proposals from `GitHub Discussions` into actionable `GitHub Issues` on the organization's project boards.
-* **Law of Exponential Progression:** Dynamically scaling quorum thresholds, voting durations, anti-inflationary Burn Numbers[cite: 1], impact multipliers[cite: 1], and creator lock penalties across a 13-tier governance hierarchy[cite: 1].
-* **Algorithmic PSC Tokenomics Integration:** Automatically distributing on-chain rewards to victorious decision creators and open-source developers from the annual PSC treasury release under the "Exponential Decay and Eternal Sustainability" protocol[cite: 2, 3].
+> **Security & Public Repository Notice:** Never commit private keys, mnemonic seed phrases, production RPC keys, `.env` secrets, or unencrypted credentials to public branches, issues, or Pull Requests. Report smart-contract, governance, or Web3 vulnerabilities confidentially per `SECURITY.md`.
 
 ---
 
-## 2. Ecosystem Architecture & Cross-Platform Integrations
+## 1. Architectural Role & 4D Governance Taxonomy
 
-This repository acts as the decentralized orchestration layer connecting six core components of the MetaRang infrastructure via Cloudflare Workers, Durable Objects, and EVM Smart Contracts:
+Off-chain edge consensus, 13-tier **Had-e-Tasar** (Impact Limit) engine, and automated GitHub delegation bridge for **World of MetaRang** (`REPO-037`, `Metaverse-Rang-Public-Decision-DAO`). Implemented entirely as a Cloudflare Worker + SQLite Durable Object (`workers/index.ts`, `704` LOC, `ImpactEngineDO`) with Workers AI (`@cf/meta/llama-3.1-8b-instruct`) semantic tier validation and **zero on-chain Solidity Governor/Timelock/ERC20Votes contracts** on disk. Four-layer forensics uncovered **1 CRITICAL & 2 HIGH defects**: `SEC-DAO-01` (**CRITICAL** — `Env.METARANG_SSO_SECRET` is declared at line 15 and never verified anywhere; self-asserted `ssoConnected`, `citizenId`, `walletAddress`, and `voterLevel: 13` let any anonymous caller forge unlimited Tier-13 Legislator `16,369`-unit votes), `SEC-DAO-02` (**HIGH** — unconditional overwrite of active `decision:${decisionId}`, untrusted client `ipHash` bypassing Sybil detection, permanent creator deadlock on `FLAGGED_COLLUSION`, `> 0` vs `>= 1` margin, and dead `iranpsc` `repository_dispatch` target), and `SEC-DAO-03` (**HIGH** — prompt-injectable fail-open AI guardrail and 3-way governance split vs `contracts-citizen-levels/HadETasarEngine.sol` `16,896` & `token-psd/PSD.sol` `SimpleDAO`).
+
+| Governance Dimension | Verified Ground-Truth Value | Canonical Reference |
+| :--- | :--- | :--- |
+| **Repository ID & Package** | `REPO-037` · `WORLD-OF-METARANG/dao-governance` · `metaverse-rang-public-decision-dao` (`2.0.0 (Cloudflare Workers + Durable Objects SQLite + Workers AI · Off-Chain Had-e-Tasar Engine)`) | `audit-engine/catalog/index-40-repos.json` |
+| **Dimension 1 — Science Branch** | `blockchain-cryptography` (Web3, Governance, Sovereign Assets & Arbitrum ABI) | `audit-engine/catalog/index-40-repos.json` |
+| **Dimension 2 — Execution Plane** | `OnChain-Web3-Arbitrum` (`cloudflare-edge-worker`) | `repo-topology/topology/repos.json` |
+| **Dimension 3 — Criticality Tier** | `Tier-1-Mission-Critical` | `executive-specs/architecture/org-40-taxonomy.json` |
+| **Dimension 4 — Audit Version & Readiness** | `AUDIT-v2026.12.19-R3` · **`76%`** | `audit-engine` Forensic Vault |
+| **Baseline Commit SHA (`origin/main`)** | `6030b4f82649c7750b546b26472b195223c7fbce` | `git rev-parse origin/main` |
+| **Codebase Footprint** | `9` tracked files · `4` non-test modules (`902` LOC) · `0` test files (`0` cases, `0` LOC) · `14` indexed symbols | Direct AST & Git scan of `origin/main` |
+| **Web3 & ABI Audit Posture** | `CRITICAL_AUTH_BYPASS_OFFCHAIN_ONLY_NO_ONCHAIN_GOVERNOR` · `0%` ABI parity · 13-Tier Off-Chain Had-e-Tasar Edge Consensus Engine (`ImpactEngineDO`, Tiers 1..13 `1..16,369` units, 24h..336h windows, 3-Layer Anti-Collusion) + GitHub Dispatch Bridge | `audit-engine` Stage `stage8b-web3` |
+| **License & Ownership** | `AGPL-3.0-only (root LICENSE)` · CODEOWNER `@hosseinqadiri` | `LICENSE`, `.github/CODEOWNERS` |
+| **Atomic-Lock Peers** | `contracts-citizen-levels`, `token-psc`, `token-psd`, `sso-core`, `github-bale-router`, `ci-actions` | Cross-repo dependency mesh |
+| **Primary Domains & Bale Group** | `metarang.com`, `workers.cloudflare.com` · `kv-seed:repo:dao-governance (team_chat_id:4861315173)` | `github-bale-router/kv-seed.json` |
+
+---
+
+## 2. Cross-Repository Architecture & Arbitrum One (`42161`) Topology
+
+### 2.1 Cross-Repository Dependency & Blast-Radius Flowchart
 
 ```mermaid
-flowchart TB
-    subgraph Auth ["1. Identity & Ownership Layer"]
-        SSO["MetaRang SSO & Decentralized Wallet\n(Mandatory Citizen Authentication)"]
-        Market["PSC Smart Contract Rental Market\n(Trading & Leasing Impact Capacity)"]
-    end
-
-    subgraph Channels ["2. Unified Multi-Channel Voting & Creation Gateways"]
-        Front["MetaRang Frontend (metarang.com)\nCustom Impact Allocation on All Content & Decisions"]
-        TG["Telegram (Mini-Apps & Native Polls)\n1-Click 100% Remaining Balance Consumption + Notification"]
-        Bale["Bale Messenger (Mini-Apps & Native Polls)\n1-Click 100% Remaining Balance Consumption + Notification"]
-        GHDisc["GitHub Discussions\nPrimary Hub for Decision Creation & RFC Documentation"]
-    end
-
-    subgraph EdgeEngine ["3. Serverless Edge Consensus Engine (Cloudflare Workers & AI Agents)"]
-        AIGuard["AI Level Guardrail Agent\nValidates Proposal Scope Against Creator's Role Authority"]
-        DO["Impact Calculator (Durable Objects)\nDual Recharge, 60s Cooldown, Progressive Burn & Decay"]
-        AntiCollusion["Anti-Collusion Shield (AI/ML & ZKP)\nCollusion Risk Scoring & Anonymous Whistleblowing"]
-    end
-
-    subgraph Execution ["4. Automated Execution & On-Chain Reward Layer"]
-        GHIssue["GitHub Issues & Organization Project Board\nAuto-Conversion of Approved Decisions into Active Tasks"]
-        PSCReward["PSC Tokenomics Smart Contracts\n50% Advisors Pool to Winning Creators + Developers Wallet"]
-    end
-
-    SSO --> Front & TG & Bale & GHDisc
-    Market -.->|"Eligible for Voting Only"| Front & TG & Bale
-    
-    GHDisc --> AIGuard
-    AIGuard -->|"Role Authority Verified"| DO
-    Front & TG & Bale -->|"Cast Vote (+ / -)"| DO
-    
-    DO -->|"Voting Duration Expired"| AntiCollusion
-    AntiCollusion -->|"Integrity Verified + >=1 Unit Margin"| GHIssue
-    AntiCollusion -->|"Status: Approved"| PSCReward
+flowchart LR
+    CLIENT["MetaRang Web / Telegram / Bale Clients"] -->|"POST /register & /vote [SEC-DAO-01 CRITICAL: Unauthenticated!]"| WORKER["Cloudflare Worker default.fetch (workers/index.ts)"]
+    WORKER -->|"AI Semantic Guardrail [SEC-DAO-03: Prompt Injection + Fail-Open]"| LLAMA["Workers AI (@cf/meta/llama-3.1-8b-instruct)"]
+    WORKER -->|"Singleton GLOBAL_METARANG_DAO_V2"| DO["ImpactEngineDO (Durable Object SQLite + Alarms)"]
+    DO -->|"alarm() -> repository_dispatch [SEC-DAO-02: iranpsc dead target]"| GH["GitHub Actions (listener workflow deleted in b0c713c)"]
+    SSO["sso-core (RS256 JWT)"] -.->|"METARANG_SSO_SECRET UNUSED [SEC-DAO-01]"| WORKER
+    HDE["contracts-citizen-levels/HadETasarEngine.sol (Tier-13: 16,896)"] -.->|"527-Unit Drift vs 16,369 [SEC-DAO-03]"| DO
+    PSD["token-psd/PSD.sol (SimpleDAO 1-wei Sybil)"] -.->|"3-Way Governance Split"| DO
 ```
 
-### Connected Repositories & Microservices (`iranpsc`)
+### 2.2 On-Chain Execution, Governance & ABI Verification Sequence
 
-| Connected Service / Repository | Protocol / Interface | Role in the Public Decision DAO Lifecycle |
-| :--- | :---: | :--- |
-| **`SSO-Paradise-Supply-Chain-Go`** | `OAuth2 / JWT / Web3` | Verifies citizen identity, role level (1–13)[cite: 1], and 100% intrinsic ownership of Impact Limit prior to decision creation or voting. |
-| **`Metaverse-Rang-Front-NextJS`** | `REST / WebSocket` | Primary web interface enabling granular (custom amount) Impact Limit voting across all platform content, forums, tutorials, 3D assets, and governance proposals[cite: 1]. |
-| **`Metaverse-Rang-Microservice`** | `gRPC / Webhook` | Hosts the `public-decision/register` endpoint, the `Public Decision System` module, and the `Reward & Distribution Service`[cite: 1]. |
-| **Telegram & Bale Bots / Mini-Apps** | `Cloudflare Worker Webhook` | Broadcasts active decisions to community groups/channels, executes the "1-Click 100% Remaining Balance" voting rule, and dispatches instant consumption notifications. |
-| **`Metaverse-Rang-PSC-Governance-Coin`** | `EVM Smart Contracts` | Executes the Impact Limit rental marketplace[cite: 1], the 10% exponential decay PSC treasury[cite: 2], and automated payouts to decision creators and `Developers Wallet`[cite: 2, 3]. |
-| **`3DMeta-Shop-Object-3D` & Core Repos** | `GitHub App / GraphQL API` | Receives automated `GitHub Issues` and project board cards immediately upon approval of technical or asset-validation decisions[cite: 1]. |
-
----
-
-## 3. Core Governance Mechanics & The Law of Progression (Charter v2)
-
-### A. Decision Creation Rules & Full Intrinsic Staking
-1. **100% Intrinsic Ownership Requirement:** To create a new public decision, a citizen must hold 100% of their role's intrinsic Impact Limit capacity unspent and unleased.
-2. **Rental Market Restrictions:** Citizens can buy, sell, or lease Impact Limit capacity (temporarily or for specific sections such as forums or the metaverse) via smart contracts and PSC tokens[cite: 1]. However, **leased Impact Limit can only be used to vote on existing decisions**; creating a decision strictly requires intrinsic role ownership.
-3. **Full Collateral Lock & Creator Voting Ban:** Upon creating a decision, 100% of the creator's Impact Limit is locked as collateral until the voting period concludes. During this lock period, the creator cannot initiate another decision and **is strictly prohibited from voting on any decision (including their own)**.
-4. **Irrevocability:** Once a decision is registered and Impact Limit is staked, the creator cannot cancel, withdraw, or prematurely close the decision.
-5. **Vertical Authority Boundaries & AI Semantic Guardrail:** A citizen may only create decisions governing the features, rules, and needs of **their own role level and lower citizen tiers**. Lower tiers cannot enact rules for higher governance tiers. Before a `GitHub Discussion` is published, the Cloudflare AI Agent (`ai-level-guardrail`) semantically analyzes the proposal; if its scope exceeds the creator's tier authority, registration is automatically blocked and the required governance tier is reported to the user.
-
-### B. The 13 Governance Tiers, Capacities, Quorums & Voting Durations
-A citizen's Impact Limit capacity defines their role and authority within the MetaRang governance hierarchy[cite: 1]. Following the **Law of Exponential Progression**, the intrinsic capacity, allowed decision scope, minimum participation quorum, and voting window for each of the 13 roles are enforced as follows:
-
-| Tier ($L$) | Governance Role[cite: 1] | Intrinsic Impact Capacity ($I_L$)[cite: 1] | Allowed Creation Scope | Progressive Quorum (Total Impact) | Voting Duration | Scope of Authority & Responsibilities[cite: 1] |
-| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
-| **1** | **Citizen** (`شهروند`)[cite: 1] | `1`[cite: 1] | Tier 1 | `100` units | 24 Hours | Baseline credit level; general participation in voting and micro-level community building[cite: 1]. |
-| **2** | **Reporter** (`خبرنگار`)[cite: 1] | `3`[cite: 1] | Tiers 1–2 | `300` units | 36 Hours | Limited reporting and initial influence in community decision-making[cite: 1]. |
-| **3** | **Contributor** (`مشارکت‌کننده`)[cite: 1] | `8`[cite: 1] | Tiers 1–3 | `800` units | 48 Hours (2d) | Active participation in social and community decisions; interactive role without final policymaking power[cite: 1]. |
-| **4** | **Developer** (`توسعه‌دهنده`)[cite: 1] | `18`[cite: 1] | Tiers 1–4 | `1,800` units | 72 Hours (3d) | Technical weight in system growth and direct influence over infrastructure layers[cite: 1]. |
-| **5** | **Inspector** (`بازرس`)[cite: 1] | `36`[cite: 1] | Tiers 1–5 | `3,600` units | 96 Hours (4d) | Supervisory control role with substantial weight in technical and systemic validations[cite: 1]. |
-| **6** | **Merchant** (`تاجر`)[cite: 1] | `76`[cite: 1] | Tiers 1–6 | `7,600` units | 120 Hours (5d) | Medium-to-high influence across commercial and economic cycles[cite: 1]. |
-| **7** | **Advocate** (`دادخواه`)[cite: 1] | `166`[cite: 1] | Tiers 1–7 | `16,600` units | 144 Hours (6d) | Legal representative with strong influence in processes, protecting citizen rights, and dispute resolution[cite: 1]. |
-| **8** | **City Council** (`شورای شهر`)[cite: 1] | `366`[cite: 1] | Tiers 1–8 | `36,600` units | 168 Hours (7d) | Local policymaking tier with high voting weight, aggregating citizen views and submitting constructive proposals[cite: 1]. |
-| **9** | **Mayor** (`شهردار`)[cite: 1] | `796`[cite: 1] | Tiers 1–9 | `79,600` units | 192 Hours (8d) | Executive authority empowered to approve land subdivision and consolidation[cite: 1]. |
-| **10** | **Governor** (`فرماندار`)[cite: 1] | `1,696`[cite: 1] | Tiers 1–10 | `169,600` units | 216 Hours (9d) | Regional governance tier with very high influence, overseeing balanced provincial development[cite: 1]. |
-| **11** | **Commissioner** (`کارگزار`)[cite: 1] | `3,696`[cite: 1] | Tiers 1–11 | `369,600` units | 240 Hours (10d) | Macro-policymaking, community development leadership, and granting loans from governance funds[cite: 1]. |
-| **12** | **Arbitrator** (`داور`)[cite: 1] | `7,896`[cite: 1] | Tiers 1–12 | `789,600` units | 288 Hours (12d) | Official judicial authority with structural influence and a vital role in resolving disputes based on laws[cite: 1]. |
-| **13** | **Legislator** (`دادگذار`)[cite: 1] | `16,369`[cite: 1] | All Tiers (1–13) | `1,636,900` units | 336 Hours (14d) | Highest credit tier; unmatched role in drafting, interpreting, and shaping social structures and foundational laws[cite: 1]. |
-
-### C. Mathematical Voting Mechanics, Dual Recharge & Progressive Modifiers
-
-* **Positive & Negative Impact Consumption:** Citizens spend Impact Limit to increase (positive vote) or decrease (negative vote) the score of a decision, response, or content item (e.g., 30 positive units minus 10 negative units results in a net impact of 20 units)[cite: 1].
-* **Single-Unit Margin Rule (Absolute Majority at Expiration):** Final tallying occurs at the exact second the decision's voting duration expires. Provided the total participation quorum is met, **even a 1-unit margin determines the final outcome**:
-  * If a decision receives `50,001` negative units and `49,999` positive units (or differs by just `1` unit in a multi-million-unit vote), a net negative margin of `1` unit results in `Rejected`, whereas a net positive margin of `1` unit results in `Approved`[cite: 1].
-* **Progressive Burn & Impact Decay (Higher Tiers Voting on Lower-Tier Decisions):** While voting is open to all authenticated citizens, to prevent high-capacity roles from overwhelming lower-tier community decisions, whenever a citizen of tier $L_v$ votes on a decision belonging to a lower tier $L_d$ ($L_v > L_d$), an anti-inflationary **Burn Number** (permanently removing a portion of spent impact from the cycle)[cite: 1] and a **Decay Multiplier**[cite: 1] are applied exponentially for each tier of difference ($\Delta L = L_v - L_d$):
-
-$$\Delta L = L_v - L_d \quad , \quad \text{Burn}_{\text{progressive}} = \text{RawVote} \times \left(1 - (0.85)^{\Delta L}\right) \quad , \quad \text{EffectiveVote} = \frac{\text{RawVote} - \text{Burn}_{\text{progressive}}}{2^{\lfloor \Delta L / 2 \rfloor}}$$
-
-* **60-Second Cooldown & Minimum Unit Floor:** After each impact consumption, a mandatory 60-second cooldown is enforced before the user can vote again, and no impact transaction below `1` unit is permitted[cite: 1].
-* **Dual Recharge Mechanism for Voters:** Impact Limit is a renewable resource that prevents power monopolies through two recharge modes[cite: 1]:
-  1. *Gradual Recharge (Partial Consumption):* If only part of a citizen's capacity is spent, the consumed amount recharges proportionally over the remaining time of the 24-hour cycle (e.g., spending 10 of 20 units restores fully in 12 hours)[cite: 1].
-  2. *Instant Per-Minute Recharge (Full Consumption):* If 100% of a citizen's capacity is spent, recharge begins immediately on a per-minute basis (e.g., spending 1,440 units restores 1 unit per minute starting immediately)[cite: 1].
-* **Creator Collateral Unlock & Progressive Failure Penalty:**
-  * *If Approved:* Once the voting period ends in victory, the creator's staked Impact Limit enters the recharge cycle and becomes 100% available after **24 hours**.
-  * *If Rejected:* To deter spam and low-quality proposals, the creator's recharge lock duration increases exponentially based on consecutive failed proposals ($N_{\text{failed}}$) and the negative-to-positive vote ratio:
-
-$$T_{\text{unlock}} = 24 \text{ hours} \times 2^{N_{\text{failed}}} \times \left(1 + \frac{V_{\text{negative}}}{V_{\text{positive}} + 1}\right)$$
-
-* **Unified Multi-Channel Voting Rules:**
-  * **Mandatory SSO / Wallet Authentication:** Only users with an active connection to a **MetaRang SSO account or decentralized Wallet** can vote. Unconnected guest voting is disabled.
-  * **1-Click 100% Consumption on Telegram & Bale:** Clicking a vote button in Telegram or Bale channels/groups **consumes 100% of the citizen's remaining available Impact Limit in a single click**, immediately triggering a notification displaying the exact amount spent. Citizens who wish to spend a custom partial amount must vote via the **MetaRang Frontend (`metarang.com`)**.
-  * **Transparent History & Aggregation:** All impact transactions are publicly logged with user identity, timestamp, and impact value, while consecutive votes by the same user on the same topic are automatically aggregated into a single net entry (e.g., +5 followed by -10 is displayed as `-5 units`)[cite: 1].
+```mermaid
+sequenceDiagram
+    participant Caller as Unauthenticated Caller (No JWT Checked!)
+    participant Edge as Worker Fetch + AI Guardrail
+    participant DO as ImpactEngineDO (Singleton SQLite)
+    participant GH as GitHub API (iranpsc legacy target)
+    Caller->>Edge: POST /public-decision/register {ssoConnected:true, creatorLevel:13, ...}
+    Edge->>Edge: Llama 3.1 8B semantic tier check [catch -> fail-open]
+    Edge->>DO: Forward to GLOBAL_METARANG_DAO_V2
+    DO->>DO: Lock 100% intrinsic capacity & overwrite decision:DEC-YYYY-XXXX [SEC-DAO-02]
+    Caller->>DO: POST /public-decision/vote {voterLevel:13, ipHash:random}
+    DO->>DO: Apply 0.85^deltaL burn & 2^floor(deltaL/2) decay (JS float)
+    DO->>DO: alarm() fires -> Anti-Collusion (>=0.75 deadlocks creator!) -> Quorum/Margin
+    DO->>GH: POST /repos/iranpsc/.../dispatches [HTTP status unchecked]
+```
 
 ---
 
-## 4. PSC Tokenomics Integration & Automated Reward Distribution
+## 3. Codebase Anatomy & Complete Exported Symbols Matrix
 
-This governance engine is natively bound to the **PSC Tokenomics Executive Charter** (Official Launch: `1406/08/15` Solar Hijri / `2027`), which has a Total Supply of `200,000,000 PSC` governed by the **"Exponential Decay and Eternal Sustainability"** algorithm[cite: 2]. Every year, exactly **10% of the remaining treasury balance** is released, ensuring the treasury is never depleted while annual issuance becomes progressively scarcer[cite: 2].
-
-### A. Winning Decision Creators Reward Pool (50% of Advisors Allocation)
-Under the PSC Tokenomics algorithm, 1% of the remaining treasury balance (equal to **10% of the total annual released tokens**) is allocated to Scientific Advisors[cite: 2]. Because citizen decisions drive ecosystem sustainability and growth, **half of the Advisors' annual allocation (50% of the Advisors' share, or 5% of all tokens released annually)** is dedicated to **Winning Decision Creators (`Approved` status)** and distributed proportionally based on the **net positive votes ($V^+$) earned** by each approved decision:
-
-$$\text{Creators Annual Pool} = 0.50 \times \text{Advisors Annual Allocation} = 0.05 \times \text{Annual Released PSC}$$
-
-$$R_i = \text{Creators Annual Pool} \times \left( \frac{V_i^+}{\sum_{k=1}^{m} V_k^+} \right)$$
-
-### B. 3-Year PSC Release & DAO Governance Reward Simulation
-
-| Network Year | Remaining Treasury Balance[cite: 2] | Annual Release (10% of Treasury)[cite: 2] | Total Advisors Share (10% of Release)[cite: 2] | Winning Decision Creators Pool (50% of Advisors) | Core Developers Share (10% of Release)[cite: 2] |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Year 1 (`1406`)**[cite: 2] | `180,000,000 PSC`[cite: 2] | `20,000,000 PSC`[cite: 2] | `2,000,000 PSC`[cite: 2] | **`1,000,000 PSC`** | `2,000,000 PSC` (Phase 1 Isolated Security Protocol)[cite: 2, 3] |
-| **Year 2 (`1407`)**[cite: 2] | `162,000,000 PSC`[cite: 2] | `18,000,000 PSC`[cite: 2] | `1,800,000 PSC`[cite: 2] | **`900,000 PSC`** | `1,800,000 PSC` (Automated `Developers Wallet`)[cite: 2, 3] |
-| **Year 3 (`1408`)**[cite: 2] | `145,800,000 PSC`[cite: 2] | `16,200,000 PSC`[cite: 2] | `1,620,000 PSC`[cite: 2] | **`810,000 PSC`** | `1,620,000 PSC` (Automated `Developers Wallet`)[cite: 2] |
-
-* **Developer Wallet Automation (Phase 1 vs. Phase 2):** In Year 1, developer Ethereum wallets are generated and encrypted under the Phase 1 isolated security protocol by Founder & CEO Hossein Ghadiri and supervised by Lead Blockchain Engineer Parsa Abolhasani[cite: 3]. From Year 2 (`1407`) onward, manual wallet creation ceases, and the entire annual developer allocation is deposited directly into the fixed `Developers Wallet` smart contract for automated distribution based on performance, efficiency metrics, and completed DAO governance tasks[cite: 3].
-* **Domain-Specific Reward Triggers:** Upon final approval of commercial or municipal decisions (such as virtual real estate acquisitions), the `Reward & Distribution Service` automatically distributes domain rewards among participating voters (for example, distributing 50% of the property value plus 2x generated profit among voting Mayors)[cite: 1].
-
----
-
-## 5. Three-Layer Anti-Collusion Shield & ZKP Privacy
-
-To protect decentralized governance from organized manipulation, Sybil rings, and vote-buying, the `anti-collusion-agent` enforces a three-layer security architecture before any decision can transition to `Approved`[cite: 1]:
-
-1. **Layer 1 — Behavioral & Network Indicators:**
-   * *Behavioral Signals:* Real-time tracking of synchronized group voting within short windows, sudden last-minute impact spikes prior to expiration, abnormal 100% capacity dumps on low-importance decisions, and single-purpose voting accounts lacking organic participation[cite: 1].
-   * *Network Signals:* Detection of silent voting clusters, Sybil attacks (correlated IP ranges and registration timestamps), and suspicious PSC token transfers immediately preceding coordinated votes[cite: 1].
-2. **Layer 2 — AI/ML Detection Engine & Smart Contract Rules:**
-   * Real-time graph analysis computing a dynamic **Collusion Risk Score** for every participant[cite: 1].
-   * 24/7 **Agentic AI** monitoring transaction histories for early flagging and automated enforcement[cite: 1].
-   * Smart contract guards that automatically flag any decision receiving more than a threshold $X\%$ of its total impact from newly created accounts[cite: 1].
-3. **Layer 3 — Graduated Response System & Zero-Knowledge Proofs (ZKP):**
-   * *Alert Level 1 (Low Risk):* Logged silently for continuous AI model training[cite: 1].
-   * *Alert Level 2 (Investigation):* Pauses automated GitHub execution and escalates the case to a technical supervisor or **Inspector (`36` units)**[cite: 1].
-   * *Alert Level 3 (Governance Action):* Applies temporary voting multiplier reductions (e.g., halving voting power), suspends offending accounts, or invalidates compromised votes[cite: 1].
-   * *ZKP Whistleblower Protection & Right to Appeal:* Citizens can report collusion anonymously using **Zero-Knowledge Proofs (ZKP)** to guarantee complete whistleblower privacy, while all penalized users retain a formal right to appeal and judicial review[cite: 1].
-
----
-
-## 6. Repository Architecture & Deployment Guide
+### 3.1 Verified Repository Directory Layout
 
 ```text
-Metaverse-Rang-Public-Decision-DAO/
+dao-governance/
 ├── .github/
-│   ├── workflows/
-│   │   ├── discussion-to-issue-sync.yml   # Converts Approved Discussions into Issues & Project Cards
-│   │   └── cloudflare-edge-deploy.yml     # CI/CD pipeline for Cloudflare Workers & Durable Objects
-│   └── DISCUSSION_TEMPLATE/
-│       └── public-decision-proposal.yml   # Standardized YAML schema for creating new decisions
+│   ├── CODEOWNERS                            # Canonical @hosseinqadiri ownership
+│   ├── DISCUSSION_TEMPLATE/public-decisions.yml # GitHub Discussions intake form (113 LOC)
+│   └── workflows/metarang-core.yml           # ci-actions@v2 caller (ai-spec-gate.needs drift -> SEC-DAO-04)
 ├── docs/
-│   ├── EXECUTIVE_CHARTER_V2.md            # Full Had-e-Tasar v2 Governance Specification
-│   └── PSC_TOKENOMICS_SPEC.md             # Exponential Decay Tokenomics & Treasury Protocol
+│   └── DELEGATION_CHARTER.md                 # 5-stage delegation matrix (117 LOC; raw citation/link artifacts)
 ├── workers/
-│   ├── orchestrator-agent/                # Unified API gateway for GitHub, MetaRang, Telegram & Bale
-│   ├── impact-calculator-do/              # Durable Object for Dual Recharge, 60s Cooldown & Burn math
-│   ├── ai-level-guardrail/                # Workers AI agent enforcing role-tier authority boundaries
-│   └── anti-collusion-agent/              # AI/ML Collusion Risk Score engine & Sybil detector
-├── contracts/
-│   ├── PSCExponentialTreasury.sol         # 10% annual release & 50% Advisors-to-Creators reward pool
-│   ├── ImpactRentalMarket.sol             # Smart contract for leasing Impact Limit capacity via PSC
-│   └── ZKPWhistleblower.sol               # Zero-Knowledge Proof circuit for anonymous abuse reporting
-├── schemas/
-│   └── decision-payload.schema.json       # JSON Schema for public-decision/register payloads
-├── wrangler.toml                          # Cloudflare Edge & Durable Objects configuration
-├── package.json
-└── README.md
+│   └── index.ts                              # Entire DAO engine + ImpactEngineDO (704 LOC; CRITICAL SEC-DAO-01)
+├── wrangler.toml                             # Cloudflare Worker/DO config (workers_dev=true, legacy iranpsc)
+├── package.json                              # dev/deploy/tail scripts only (0 test/lint/typecheck, no lockfile)
+├── GEMINI.md                                 # Canonical AI context synchronized with repo-topology
+├── LICENSE                                   # GNU AGPL-3.0-only
+└── README.md                                 # 7-language synchronized documentation
 ```
 
-### Quick Start & Edge Deployment
+### 3.2 Complete Exported Contracts, Functions & Symbols (AST Ground-Truth)
+
+Full `14`-entry AST symbol snapshot archived in `WORLD-OF-METARANG/code-graph/snapshots/repos/dao-governance.symbols.json`:
+
+| Symbol / Contract / Artifact | Kind | Source File & Line |
+| :--- | :--- | :--- |
+| `Env` | `interface` | `workers/index.ts:9` |
+| `RoleTierConfig` | `interface` | `workers/index.ts:23` |
+| `GOVERNANCE_TIERS` | `constant` | `workers/index.ts:33` |
+| `CitizenState` | `interface` | `workers/index.ts:52` |
+| `VoteRecord` | `interface` | `workers/index.ts:68` |
+| `DecisionState` | `interface` | `workers/index.ts:79` |
+| `synchronizeCitizenRecharge` | `function` | `workers/index.ts:110` |
+| `computeProgressiveVoteImpact` | `function` | `workers/index.ts:162` |
+| `evaluateCollusionRiskScore` | `function` | `workers/index.ts:186` |
+| `ImpactEngineDO` | `class` | `workers/index.ts:226` |
+| `ImpactEngineDO.fetch` | `method` | `workers/index.ts:235` |
+| `ImpactEngineDO.alarm` | `method` | `workers/index.ts:534` |
+| `default.fetch` | `handler` | `workers/index.ts:632` |
+| `MetaRang Unified Governance & CI` | `workflow` | `.github/workflows/metarang-core.yml:5` |
+
+---
+
+## 4. Contracts, Governance Math & 3-Way ABI Parity Verification
+
+### 4.1 Cross-Repository Contract, Math & ABI Parity Matrix
+
+| Contract / Peer Surface | Interface / Specification | Audit Verification Status (`AUDIT-v2026.12.19-R3`) |
+| :--- | :--- | :--- |
+| `workers/index.ts` (`ImpactEngineDO`) | Off-chain Cloudflare Durable Object SQLite (`Tiers 1..13: 1..16,369`, `0.85^deltaL` burn, `24h..336h` windows) | CRITICAL (`SEC-DAO-01`: `METARANG_SSO_SECRET` unused; unauthenticated Tier-13 forging) · `0` Solidity contracts |
+| `contracts-citizen-levels/HadETasarEngine.sol` v2.4 | On-chain Solidity `^0.8.24` (`Tiers 0..13: 1..16,896 * 1e6`, linear `Math.mulDiv`, `MIN_TIMELOCK_DELAY = 1h`) | DIVERGENT (`SEC-DAO-03`: Tier-13 `16,369` vs `16,896`, missing on-chain burn/decay, no snapshot bridge) |
+| `token-psd/PSD.sol` (`SimpleDAO`) | On-chain `onlyOwner` 1-address-1-vote (`token.balanceOf(msg.sender) > 0`, zero quorum/timelock) | CRITICAL SPLIT (`SEC-DAO-03`: incompatible with `Had-e-Tasar` & vulnerable to flash-transfer Sybil splitting) |
+| `token-psc` (`PSCTreasury` / `MerkleAirdrop`) | Expects on-chain `TimelockController` for `TIMELOCK_ROLE` / `DEFAULT_ADMIN_ROLE` | UNWIRED (`dao-governance` ships zero on-chain `Governor` or `TimelockController` contracts) |
+| `sso-core` & `github-bale-router` | RS256 JWT (`/.well-known/jwks.json` pending `MR-SSO-04`) & Bale Bot notifications | UNWIRED (`METARANG_SSO_SECRET`, `TELEGRAM_BOT_TOKEN`, `BALE_BOT_TOKEN` declared in `Env` but never used) |
+
+### 4.2 Canonical Integration, Verification & Guardrail Snippet
+
+```typescript
+// Required P0 Authentication & Bounds Guardrail (MR-DAO-01-AUTH-DO-HARDEN):
+const authHeader = request.headers.get("Authorization") || "";
+if (!authHeader.startsWith("Bearer ")) {
+  return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
+}
+const claims = await verifySsoJwt(authHeader.slice(7), env.METARANG_SSO_SECRET);
+const citizenId = claims.citizen_id; // NEVER trust request body identity or role tier
+const verifiedLevel = await fetchOnChainCitizenLevel(claims.wallet_address, env);
+if (!Number.isInteger(verifiedLevel) || verifiedLevel < 1 || verifiedLevel > 13) {
+  return Response.json({ error: "INVALID_TIER" }, { status: 403 });
+}
+const serverIpHash = await hmacSha256Hex(env.METARANG_SSO_SECRET, request.headers.get("CF-Connecting-IP") || "");
+```
+
+---
+
+## 5. Exact Install, Sync, Build & Local Verification Commands
 
 ```bash
-# 1. Clone the repository
-git clone [https://github.com/iranpsc/Metaverse-Rang-Public-Decision-DAO.git](https://github.com/iranpsc/Metaverse-Rang-Public-Decision-DAO.git)
-cd Metaverse-Rang-Public-Decision-DAO
+# 1. Validate Worker manifest & Cloudflare wrangler.toml
+python3 -m json.tool package.json > /dev/null
+python3 -c "import tomllib, pathlib; tomllib.loads(pathlib.Path('wrangler.toml').read_text()); print('wrangler.toml OK')"
 
-# 2. Install dependencies
-npm install
+# 2. Verify zero CRLF endings across all tracked files
+! grep -rn $'\r' workers/ docs/ wrangler.toml package.json
 
-# 3. Configure encrypted Cloudflare Worker secrets
-npx wrangler secret put GITHUB_APP_PRIVATE_KEY
-npx wrangler secret put METARANG_SSO_PUBLIC_KEY
-npx wrangler secret put TELEGRAM_BOT_TOKEN
-npx wrangler secret put BALE_BOT_TOKEN
-npx wrangler secret put PSC_TREASURY_CONTRACT_ADDRESS
-
-# 4. Run unit & mathematical simulation tests (Single-Unit Margin, Progressive Burn, Dual Recharge)
-npm run test
-
-# 5. Deploy agents and Durable Objects to the Cloudflare Edge network
-npx wrangler deploy
+# 3. Run local Wrangler dev worker (after installing devDependencies)
+npm install && npm run dev
 ```
 
 ---
 
-## 7. Open Research RFCs & Community Contribution
+## 6. Environment, Network (`42161`) & Security Configuration Matrix
 
-All modifications to this repository are governed by the Had-e-Tasar v2 protocol itself:
-* **Open Research Topic (`RFC-001: Upward Escalation`):** While citizens of lower tiers cannot directly create decisions for higher tiers, the community is actively evaluating an **Upward Escalation Mechanism**—whereby a lower-tier decision achieving extraordinary exponential support (e.g., $10\times$ its tier quorum) is automatically elevated as a "Ready-to-Stake Draft" for higher-tier role holders. Join the debate in the [Discussions](https://github.com/iranpsc/Metaverse-Rang-Public-Decision-DAO/discussions) tab.
-* To submit a new decision or code contribution, ensure your account is linked to **MetaRang SSO / Decentralized Wallet** with 100% unspent intrinsic Impact Limit capacity[cite: 1].
+| Config Key / Parameter | Scope / Network Plane | Operational Role & Security Boundary |
+| :--- | :--- | :--- |
+| `METARANG_SSO_SECRET` (Secret) | `workers/index.ts:15` | CRITICAL (`SEC-DAO-01`): Declared in `Env` interface but **0 references** in code—must enforce JWT/HMAC auth on every POST. |
+| `GITHUB_DISPATCH_TOKEN` (Secret) | `workers/index.ts:14,588` | Fine-grained PAT for `repository_dispatch`; `alarm()` ignores HTTP errors and targets deleted listener on legacy `iranpsc`. |
+| `GITHUB_OWNER` / `GITHUB_DAO_REPO` | `wrangler.toml:21-22` | Stale legacy `iranpsc` / `Metaverse-Rang-Public-Decision-DAO`—must migrate to `WORLD-OF-METARANG` / `dao-governance`. |
+| `PSC_ADVISORS_CREATOR_SHARE_RATIO` | `wrangler.toml:23` (`0.50`) | Declarative `50%` PSC Advisors pool ratio (not read by `workers/index.ts`, emitted only as string constant at line 610). |
+| `COOLDOWN_SECONDS` / `MIN_VOTE_UNIT` | `wrangler.toml:24-25` (`60` / `1`) | Hardcoded in `workers/index.ts:427,446` rather than read from `env`. |
+| `TELEGRAM_BOT_TOKEN` / `BALE_BOT_TOKEN` | `workers/index.ts:16-17` | Declared optional in `Env` and currently unused; multi-channel routing should delegate via `github-bale-router` RPC. |
 
 ---
 
-<div align="center">
-<sub><b>Paradise Supply Chain Cooperative (شرکت تعاونی زنجیره تأمین بهشت) • MetaRang Ecosystem (`iranpsc`)</b><br>
-Released under the MIT License — Powered by Had-e-Tasar Algorithm v2[cite: 1] & PSC Exponential Tokenomics[cite: 2, 3]</sub>
+## 7. Zero-Override 4-Gate `ci-actions@v2` Governance & Active Audit Findings
+
+### 7.1 Four Mandatory Zero-Override CI/CD Hard Gates
+
+| Hard Gate | Reusable Workflow (`ci-actions@v2`) | Deterministic Enforcement Scope |
+| :--- | :--- | :--- |
+| Gate 1: `governance` | `reusable-pr-governance.yml@v2` | Validates Conventional Commit PR title, `Signed-off-by` DCO footer, `Citizen-ID` (`HM-\d{4,10}`), `Task-UID`, and `Closes WORLD-OF-METARANG/<repo>#<num>` linkage. |
+| Gate 2: `auto-ci` + `domain-pr-gates` | `reusable-auto-ci.yml@v2` & `reusable-domain-pr-gates.yml@v2` | Executes stack detection, Foundry/Hardhat/Node/JSON/TOML validation, ABI schema checks, and strict LF line-ending verification. |
+| Gate 3: `security-gate` | `reusable-security-gate.yml@v2` | Runs Gitleaks secret scanning, Semgrep SAST, Trivy dependency/CVE scanning, 40-char Action SHA pinning enforcement, and AI Red-Team audit under Zero-Override policy. |
+| Gate 4: `ai-spec-gate` | `reusable-ai-spec-gate.yml@v2` | Audits line-by-line PR diff compliance against the linked `task-hub` mandatory specification and bilingual `docs/tasks/<TASK-UID>/README.md` handoff deliverable. |
+
+### 7.2 Active Smart-Contract, `sharp-edges`, `insecure-defaults` & CI Watchlist (`AUDIT-v2026.12.19-R3`)
+
+| Finding ID | Severity | File:Line Anchor & Commit Attribution | Verified Forensic Evidence & Impact |
+| :--- | :---: | :--- | :--- |
+| `SEC-DAO-01` | **CRITICAL** | `workers/index.ts:15,243-292,362-418,632-703` (`4ccf2fb | 2026-10-18 | Hossein Ghadiri | Add core functionality for MetaRang DAO`) | **Complete authentication & tier bypass (`METARANG_SSO_SECRET` unused; self-asserted caller identity & Tier-13 forging)** — `Env.METARANG_SSO_SECRET` (line 15) is never referenced anywhere in `workers/index.ts`. Both `POST /public-decision/register` (lines 243-260) and `POST /public-decision/vote` (lines 362-383) accept `ssoConnected`, `citizenId`, `walletAddress`, `creatorLevel`, and `voterLevel` directly from unauthenticated JSON request bodies without verifying an SSO JWT, HMAC signature, EIP-712 wallet signature, or on-chain citizen level. Any anonymous caller can mint unlimited Tier-13 Legislator (`16,369`-unit) votes on first request or crash the Durable Object (`500`) by passing out-of-range levels (`GOVERNANCE_TIERS[level]` unvalidated). |
+| `SEC-DAO-02` | **HIGH** | `workers/index.ts:211-214,311,342,373,479,549-614; wrangler.toml:21-22` (`4ccf2fb | 2026-10-18 | Hossein Ghadiri; 0e72210 | 2026-10-18 | Hossein Ghadiri; b0c713c | 2026-12-08 | Hossein Ghadiri`) | **Unauthenticated decision overwrite, untrusted `ipHash` anti-collusion bypass, `FLAGGED_COLLUSION` deadlock & dead dispatch target** — `/public-decision/register` overwrites `decision:${decisionId}` unconditionally without checking whether the decision already exists; `/public-decision/vote` trusts client-supplied `ipHash` instead of hashing `CF-Connecting-IP` (bypassing `maxSameIp >= 5` Sybil detection) and maps any non-`POSITIVE` direction to `NEGATIVE`; `alarm()` leaves `creator.activeCreatedDecisionId` locked forever when `collusionRiskScore >= 0.75` (`FLAGGED_COLLUSION`) with no arbitration unlock endpoint; margin checks `>` (`0.0001`) instead of charter `>= 1` unit; and `repository_dispatch` ignores HTTP errors while posting to legacy `iranpsc/Metaverse-Rang-Public-Decision-DAO` whose listener workflow was deleted in `b0c713c`. |
+| `SEC-DAO-03` | **HIGH** | `workers/index.ts:33-47,162-181,660-696 vs contracts-citizen-levels/HadETasarEngine.sol:302-317 & token-psd/PSD.sol:145-216` (`4ccf2fb | 2026-10-18 | Hossein Ghadiri | Add core functionality for MetaRang DAO`) | **Prompt-injectable fail-open AI guardrail & three-way governance split (zero on-chain Governor/Timelock/Snapshot)** — Lines 667-695 interpolate raw user `title` and `specification` into `@cf/meta/llama-3.1-8b-instruct` (prompt-injection surface) and fail open on any exception or malformed JSON (`catch (aiErr) {}`). On-chain governance is fragmented with zero `TimelockController`, zero `ERC20Votes` snapshot protection, a global singleton DO bottleneck (`GLOBAL_METARANG_DAO_V2`), Tier-13 capacity drift (`16,369` vs `16,896` in `HadETasarEngine.sol`), and an incompatible `SimpleDAO` inside `token-psd/PSD.sol`. |
+| `SEC-DAO-04` | **MEDIUM** | `package.json; wrangler.toml:4,21-22; docs/DELEGATION_CHARTER.md:51-86; .github/workflows/metarang-core.yml:34` (`e5cd8d2 | 2026-10-18 | Hossein Ghadiri; 4c52403 | 2026-10-18 | Hossein Ghadiri; 6030b4f | 2026-12-17 | hosseinqadiri`) | **Zero automated tests, missing `tsconfig.json`/`package-lock.json`, public `workers_dev = true`, broken charter links & CI queue drift** — Zero unit/integration tests and no `lint`/`typecheck`/`test` scripts exist in `package.json` (no `tsconfig.json` or `package-lock.json`); `wrangler.toml:4` leaves `workers_dev = true` exposing the unauthenticated endpoint publicly; `docs/DELEGATION_CHARTER.md` contains raw citation markers and malformed markdown links inside JSON; and `.github/workflows/metarang-core.yml:34` sets `ai-spec-gate.needs: [governance]` instead of `[governance, security-gate]`. |
+
+---
+
+## 8. `task-hub` Issue-First Workflow, XP Attribution & 5 Governance Vaults
+
+Every smart-contract, governance worker, ABI, or documentation change across the 40-repository **World of MetaRang** ecosystem follows a strict single-point-of-entry lifecycle governed by `WORLD-OF-METARANG/task-hub`. Direct pushes to `main` are strictly forbidden. Contributors resolve an approved `Task-UID` under `task-hub`, attach the target repository sub-issue via GitHub's native Sub-Issues API before pushing any branch, sign every commit with DCO (`git commit -s`), document deliverables in bilingual `docs/tasks/<TASK-UID>/README.md`, and open a Pull Request using the 4-section bilingual XP Ledger template. Upon squash-merge, `task-hub` computes verified engineering XP, updates the contributor's verifiable international open-source resume under `GOV-PROTO-2026-001`, and broadcasts a signed 11-field receipt to the repository's Bale working group.
+
+**Synchronized 5-Vault Governance Archive (`AUDIT-v2026.12.19-R3` · `40/40 COMPLETE` Coverage):**
+- **Vault 1 (`audit-engine`):** `catalog/blockchain-cryptography/dao-governance/FORENSIC_DOSSIER.md` & `technical-analysis.json` (`v2.3.0`)
+- **Vault 2 (`code-graph`):** `snapshots/repos/dao-governance.symbols.json` (`14` entries)
+- **Vault 3 (`repo-topology`):** `topology/agents-guides/dao-governance.GEMINI.md` (mirrored to root `GEMINI.md`)
+- **Vault 4 (`executive-specs`):** `architecture/dossiers/blockchain-cryptography/dao-governance-charter.md`
+- **Vault 5 (`metarang-media`):** `geo-dossiers/dao-governance.md` (`Schema.org/SoftwareSourceCode`)
+
 </div>

@@ -1,0 +1,215 @@
+<!-- METARANG-7LANG-HEADER-START -->
+<div dir="ltr" lang="tr-TR" itemscope itemtype="https://schema.org/SoftwareSourceCode">
+  <meta itemprop="name" content="WORLD-OF-METARANG / dao-governance" />
+  <meta itemprop="codeRepository" content="https://github.com/WORLD-OF-METARANG/dao-governance" />
+  <meta itemprop="programmingLanguage" content="TypeScript 5.7.2 + Cloudflare Workers (`wrangler@^3.109.0`) + Durable Objects SQLite (`ImpactEngineDO`) + Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct`) + GitHub Discussions / `repository_dispatch` bridge" />
+  <meta itemprop="version" content="AUDIT-v2026.12.19-R3" />
+  <meta itemprop="inLanguage" content="tr-TR" />
+
+![Audit Version](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-audit-version.svg) ![40-Repo Readiness](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-stability.svg) ![8 Operational Flows](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-operational-flows.svg)
+
+**Resmi Diller (7/7):** [English](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/README.md) · [فارسی](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.fa.md) · [العربية](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.ar.md) · [Русский](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.ru.md) · [简体中文](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.zh.md) · [Türkçe](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.tr.md) · [日本語](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.ja.md)
+> **Yönetişim Rolü (`blockchain-cryptography` · `REPO-037`):** **MetaRang Evreni (WORLD-OF-METARANG)** (`REPO-037`) için zincir dışı uç uzlaşma, 13 katmanlı **Had-e-Tasar** (Etki Limiti) motoru ve otomatik GitHub yetkilendirme köprüsü. Tamamen Cloudflare Worker + SQLite Durable Object (`workers/index.ts`, `704` LOC, `ImpactEngineDO`) ve Workers AI (`@cf/meta/llama-3.1-8b-instruct`) ile yazılmıştır; diskte **sıfır Solidity Governor/Timelock/ERC20Votes sözleşmesi** bulunur. Dört katmanlı denetim **1 CRITICAL ve 2 HIGH zafiyet** ortaya çıkardı: `SEC-DAO-01` (**CRITICAL** — `Env.METARANG_SSO_SECRET` 15. satırda tanımlı olup hiçbir yerde doğrulanmaz; JSON gövdesinden alınan `ssoConnected`, `citizenId` ve `voterLevel: 13` ile anonim saldırganlar sınırsız Seviye-13 `16,369` oy üretebilir), `SEC-DAO-02` (**HIGH** — aktif kararların üzerine yazma, istemci `ipHash` sahteciliği ile Sybil korumasını aşma, `FLAGGED_COLLUSION` durumunda kalıcı oluşturucu kilidi ve eski `iranpsc` `repository_dispatch` hedefi) ve `SEC-DAO-03` (**HIGH** — prompt enjeksiyonuna açık fail-open AI bariyeri ile `HadETasarEngine.sol` (`16,896`) ve `token-psd/SimpleDAO` arasında 3 yönlü yönetişim bölünmesi).
+<!-- METARANG-7LANG-HEADER-END -->
+
+# `WORLD-OF-METARANG / dao-governance` (Kamusal Karar DAO — Uç Uzlaşma ve Had-e-Tasar Motoru v2.0)
+
+**MetaRang Evreni (WORLD-OF-METARANG)** (`REPO-037`) için zincir dışı uç uzlaşma, 13 katmanlı **Had-e-Tasar** (Etki Limiti) motoru ve otomatik GitHub yetkilendirme köprüsü. Tamamen Cloudflare Worker + SQLite Durable Object (`workers/index.ts`, `704` LOC, `ImpactEngineDO`) ve Workers AI (`@cf/meta/llama-3.1-8b-instruct`) ile yazılmıştır; diskte **sıfır Solidity Governor/Timelock/ERC20Votes sözleşmesi** bulunur. Dört katmanlı denetim **1 CRITICAL ve 2 HIGH zafiyet** ortaya çıkardı: `SEC-DAO-01` (**CRITICAL** — `Env.METARANG_SSO_SECRET` 15. satırda tanımlı olup hiçbir yerde doğrulanmaz; JSON gövdesinden alınan `ssoConnected`, `citizenId` ve `voterLevel: 13` ile anonim saldırganlar sınırsız Seviye-13 `16,369` oy üretebilir), `SEC-DAO-02` (**HIGH** — aktif kararların üzerine yazma, istemci `ipHash` sahteciliği ile Sybil korumasını aşma, `FLAGGED_COLLUSION` durumunda kalıcı oluşturucu kilidi ve eski `iranpsc` `repository_dispatch` hedefi) ve `SEC-DAO-03` (**HIGH** — prompt enjeksiyonuna açık fail-open AI bariyeri ile `HadETasarEngine.sol` (`16,896`) ve `token-psd/SimpleDAO` arasında 3 yönlü yönetişim bölünmesi).
+
+> **Güvenlik ve Açık Depo Bildirimi:** Özel anahtarları, kurtarma ifadelerini, üretim RPC anahtarlarını, `.env` sırlarını veya şifrelenmemiş kimlik bilgilerini asla herkese açık dallara, Issue veya Pull Request kayıtlarına eklemeyin. Akıllı sözleşme, DAO ve Web3 zafiyetlerini yalnızca `SECURITY.md` uyarınca gizli olarak bildirin.
+
+---
+
+## 1. Mimari Rol ve 4 Boyutlu Yönetişim Taksonomisi (4D Taxonomy)
+
+**MetaRang Evreni (WORLD-OF-METARANG)** (`REPO-037`) için zincir dışı uç uzlaşma, 13 katmanlı **Had-e-Tasar** (Etki Limiti) motoru ve otomatik GitHub yetkilendirme köprüsü. Tamamen Cloudflare Worker + SQLite Durable Object (`workers/index.ts`, `704` LOC, `ImpactEngineDO`) ve Workers AI (`@cf/meta/llama-3.1-8b-instruct`) ile yazılmıştır; diskte **sıfır Solidity Governor/Timelock/ERC20Votes sözleşmesi** bulunur. Dört katmanlı denetim **1 CRITICAL ve 2 HIGH zafiyet** ortaya çıkardı: `SEC-DAO-01` (**CRITICAL** — `Env.METARANG_SSO_SECRET` 15. satırda tanımlı olup hiçbir yerde doğrulanmaz; JSON gövdesinden alınan `ssoConnected`, `citizenId` ve `voterLevel: 13` ile anonim saldırganlar sınırsız Seviye-13 `16,369` oy üretebilir), `SEC-DAO-02` (**HIGH** — aktif kararların üzerine yazma, istemci `ipHash` sahteciliği ile Sybil korumasını aşma, `FLAGGED_COLLUSION` durumunda kalıcı oluşturucu kilidi ve eski `iranpsc` `repository_dispatch` hedefi) ve `SEC-DAO-03` (**HIGH** — prompt enjeksiyonuna açık fail-open AI bariyeri ile `HadETasarEngine.sol` (`16,896`) ve `token-psd/SimpleDAO` arasında 3 yönlü yönetişim bölünmesi).
+
+| Yönetişim Boyutu | Kaynak Koddan Doğrulanmış Değer | Kanonik Referans |
+| :--- | :--- | :--- |
+| **Depo Kimliği ve Paket** | `REPO-037` · `WORLD-OF-METARANG/dao-governance` · `metaverse-rang-public-decision-dao` (`2.0.0 (Cloudflare Workers + Durable Objects SQLite + Workers AI · Off-Chain Had-e-Tasar Engine)`) | `audit-engine/catalog/index-40-repos.json` |
+| **Boyut 1 — Bilim Dalı** | `blockchain-cryptography` (Web3, Governance, Sovereign Assets & Arbitrum ABI) | `audit-engine/catalog/index-40-repos.json` |
+| **Boyut 2 — Yürütme Düzlemi** | `OnChain-Web3-Arbitrum` (`cloudflare-edge-worker`) | `repo-topology/topology/repos.json` |
+| **Boyut 3 — Kritiklik Katmanı** | `Tier-1-Mission-Critical` | `executive-specs/architecture/org-40-taxonomy.json` |
+| **Boyut 4 — Denetim Sürümü ve Hazırlık** | `AUDIT-v2026.12.19-R3` · **`76%`** | `audit-engine` Forensic Vault |
+| **Temel Commit SHA (`origin/main`)** | `6030b4f82649c7750b546b26472b195223c7fbce` | `git rev-parse origin/main` |
+| **Kod Tabanı Ayak İzi** | `9` tracked files · `4` non-test modules (`902` LOC) · `0` test files (`0` cases, `0` LOC) · `14` indexed symbols | Direct AST & Git scan of `origin/main` |
+| **Web3 ve ABI Denetim Durumu** | `CRITICAL_AUTH_BYPASS_OFFCHAIN_ONLY_NO_ONCHAIN_GOVERNOR` · `0%` ABI parity · 13-Tier Off-Chain Had-e-Tasar Edge Consensus Engine (`ImpactEngineDO`, Tiers 1..13 `1..16,369` units, 24h..336h windows, 3-Layer Anti-Collusion) + GitHub Dispatch Bridge | `audit-engine` Stage `stage8b-web3` |
+| **Lisans ve Kod Sahipliği** | `AGPL-3.0-only (root LICENSE)` · CODEOWNER `@hosseinqadiri` | `LICENSE`, `.github/CODEOWNERS` |
+| **Atomik Kilit Eşleri** | `contracts-citizen-levels`, `token-psc`, `token-psd`, `sso-core`, `github-bale-router`, `ci-actions` | Cross-repo dependency mesh |
+| **Ana Alan Adları ve Bale Grubu** | `metarang.com`, `workers.cloudflare.com` · `kv-seed:repo:dao-governance (team_chat_id:4861315173)` | `github-bale-router/kv-seed.json` |
+
+---
+
+## 2. Depolar Arası Mimari ve Arbitrum One (`42161`) Topolojisi
+
+### 2.1 Depolar Arası Bağımlılık ve Etki Yarıçapı Akış Şeması
+
+```mermaid
+flowchart LR
+    CLIENT["MetaRang Web / Telegram / Bale Clients"] -->|"POST /register & /vote [SEC-DAO-01 CRITICAL: Unauthenticated!]"| WORKER["Cloudflare Worker default.fetch (workers/index.ts)"]
+    WORKER -->|"AI Semantic Guardrail [SEC-DAO-03: Prompt Injection + Fail-Open]"| LLAMA["Workers AI (@cf/meta/llama-3.1-8b-instruct)"]
+    WORKER -->|"Singleton GLOBAL_METARANG_DAO_V2"| DO["ImpactEngineDO (Durable Object SQLite + Alarms)"]
+    DO -->|"alarm() -> repository_dispatch [SEC-DAO-02: iranpsc dead target]"| GH["GitHub Actions (listener workflow deleted in b0c713c)"]
+    SSO["sso-core (RS256 JWT)"] -.->|"METARANG_SSO_SECRET UNUSED [SEC-DAO-01]"| WORKER
+    HDE["contracts-citizen-levels/HadETasarEngine.sol (Tier-13: 16,896)"] -.->|"527-Unit Drift vs 16,369 [SEC-DAO-03]"| DO
+    PSD["token-psd/PSD.sol (SimpleDAO 1-wei Sybil)"] -.->|"3-Way Governance Split"| DO
+```
+
+### 2.2 Zincir Üstü Yürütme, Yönetişim ve ABI Doğrulama Sıra Diyagramı
+
+```mermaid
+sequenceDiagram
+    participant Caller as Unauthenticated Caller (No JWT Checked!)
+    participant Edge as Worker Fetch + AI Guardrail
+    participant DO as ImpactEngineDO (Singleton SQLite)
+    participant GH as GitHub API (iranpsc legacy target)
+    Caller->>Edge: POST /public-decision/register {ssoConnected:true, creatorLevel:13, ...}
+    Edge->>Edge: Llama 3.1 8B semantic tier check [catch -> fail-open]
+    Edge->>DO: Forward to GLOBAL_METARANG_DAO_V2
+    DO->>DO: Lock 100% intrinsic capacity & overwrite decision:DEC-YYYY-XXXX [SEC-DAO-02]
+    Caller->>DO: POST /public-decision/vote {voterLevel:13, ipHash:random}
+    DO->>DO: Apply 0.85^deltaL burn & 2^floor(deltaL/2) decay (JS float)
+    DO->>DO: alarm() fires -> Anti-Collusion (>=0.75 deadlocks creator!) -> Quorum/Margin
+    DO->>GH: POST /repos/iranpsc/.../dispatches [HTTP status unchecked]
+```
+
+---
+
+## 3. Kod Tabanı Anatomisi ve Tam Dışa Aktarılan Semboller Matrisi (AST)
+
+### 3.1 Doğrulanmış Depo Dizin Yapısı
+
+```text
+dao-governance/
+├── .github/
+│   ├── CODEOWNERS                            # Canonical @hosseinqadiri ownership
+│   ├── DISCUSSION_TEMPLATE/public-decisions.yml # GitHub Discussions intake form (113 LOC)
+│   └── workflows/metarang-core.yml           # ci-actions@v2 caller (ai-spec-gate.needs drift -> SEC-DAO-04)
+├── docs/
+│   └── DELEGATION_CHARTER.md                 # 5-stage delegation matrix (117 LOC; raw citation/link artifacts)
+├── workers/
+│   └── index.ts                              # Entire DAO engine + ImpactEngineDO (704 LOC; CRITICAL SEC-DAO-01)
+├── wrangler.toml                             # Cloudflare Worker/DO config (workers_dev=true, legacy iranpsc)
+├── package.json                              # dev/deploy/tail scripts only (0 test/lint/typecheck, no lockfile)
+├── GEMINI.md                                 # Canonical AI context synchronized with repo-topology
+├── LICENSE                                   # GNU AGPL-3.0-only
+└── README.md                                 # 7-language synchronized documentation
+```
+
+### 3.2 Tam Dışa Aktarılan Sözleşmeler, Fonksiyonlar ve Semboller
+
+Tam `14` girişli AST sembol anlık görüntüsü `WORLD-OF-METARANG/code-graph/snapshots/repos/dao-governance.symbols.json` konumunda arşivlenmiştir:
+
+| Sembol / Sözleşme / Artefakt | Tür | Kaynak Dosya ve Satır |
+| :--- | :--- | :--- |
+| `Env` | `interface` | `workers/index.ts:9` |
+| `RoleTierConfig` | `interface` | `workers/index.ts:23` |
+| `GOVERNANCE_TIERS` | `constant` | `workers/index.ts:33` |
+| `CitizenState` | `interface` | `workers/index.ts:52` |
+| `VoteRecord` | `interface` | `workers/index.ts:68` |
+| `DecisionState` | `interface` | `workers/index.ts:79` |
+| `synchronizeCitizenRecharge` | `function` | `workers/index.ts:110` |
+| `computeProgressiveVoteImpact` | `function` | `workers/index.ts:162` |
+| `evaluateCollusionRiskScore` | `function` | `workers/index.ts:186` |
+| `ImpactEngineDO` | `class` | `workers/index.ts:226` |
+| `ImpactEngineDO.fetch` | `method` | `workers/index.ts:235` |
+| `ImpactEngineDO.alarm` | `method` | `workers/index.ts:534` |
+| `default.fetch` | `handler` | `workers/index.ts:632` |
+| `MetaRang Unified Governance & CI` | `workflow` | `.github/workflows/metarang-core.yml:5` |
+
+---
+
+## 4. Sözleşmeler, Yönetişim Matematiği ve 3 Yönlü ABI Eşitlik Doğrulaması
+
+### 4.1 Depolar Arası Sözleşme, Matematik ve ABI Eşitlik Matrisi
+
+| Sözleşme / Eş Yüzey | Arayüz / Şartname | Denetim Doğrulama Durumu (`AUDIT-v2026.12.19-R3`) |
+| :--- | :--- | :--- |
+| `workers/index.ts` (`ImpactEngineDO`) | Off-chain Cloudflare Durable Object SQLite (`Tiers 1..13: 1..16,369`, `0.85^deltaL` burn, `24h..336h` windows) | CRITICAL (`SEC-DAO-01`: `METARANG_SSO_SECRET` unused; unauthenticated Tier-13 forging) · `0` Solidity contracts |
+| `contracts-citizen-levels/HadETasarEngine.sol` v2.4 | On-chain Solidity `^0.8.24` (`Tiers 0..13: 1..16,896 * 1e6`, linear `Math.mulDiv`, `MIN_TIMELOCK_DELAY = 1h`) | DIVERGENT (`SEC-DAO-03`: Tier-13 `16,369` vs `16,896`, missing on-chain burn/decay, no snapshot bridge) |
+| `token-psd/PSD.sol` (`SimpleDAO`) | On-chain `onlyOwner` 1-address-1-vote (`token.balanceOf(msg.sender) > 0`, zero quorum/timelock) | CRITICAL SPLIT (`SEC-DAO-03`: incompatible with `Had-e-Tasar` & vulnerable to flash-transfer Sybil splitting) |
+| `token-psc` (`PSCTreasury` / `MerkleAirdrop`) | Expects on-chain `TimelockController` for `TIMELOCK_ROLE` / `DEFAULT_ADMIN_ROLE` | UNWIRED (`dao-governance` ships zero on-chain `Governor` or `TimelockController` contracts) |
+| `sso-core` & `github-bale-router` | RS256 JWT (`/.well-known/jwks.json` pending `MR-SSO-04`) & Bale Bot notifications | UNWIRED (`METARANG_SSO_SECRET`, `TELEGRAM_BOT_TOKEN`, `BALE_BOT_TOKEN` declared in `Env` but never used) |
+
+### 4.2 Kanonik Entegrasyon, Doğrulama ve Güvenlik Bariyeri Örneği
+
+```typescript
+// Required P0 Authentication & Bounds Guardrail (MR-DAO-01-AUTH-DO-HARDEN):
+const authHeader = request.headers.get("Authorization") || "";
+if (!authHeader.startsWith("Bearer ")) {
+  return Response.json({ error: "UNAUTHORIZED" }, { status: 401 });
+}
+const claims = await verifySsoJwt(authHeader.slice(7), env.METARANG_SSO_SECRET);
+const citizenId = claims.citizen_id; // NEVER trust request body identity or role tier
+const verifiedLevel = await fetchOnChainCitizenLevel(claims.wallet_address, env);
+if (!Number.isInteger(verifiedLevel) || verifiedLevel < 1 || verifiedLevel > 13) {
+  return Response.json({ error: "INVALID_TIER" }, { status: 403 });
+}
+const serverIpHash = await hmacSha256Hex(env.METARANG_SSO_SECRET, request.headers.get("CF-Connecting-IP") || "");
+```
+
+---
+
+## 5. Kesin Kurulum, Senkronizasyon, Derleme ve Yerel Doğrulama Komutları
+
+```bash
+# 1. Validate Worker manifest & Cloudflare wrangler.toml
+python3 -m json.tool package.json > /dev/null
+python3 -c "import tomllib, pathlib; tomllib.loads(pathlib.Path('wrangler.toml').read_text()); print('wrangler.toml OK')"
+
+# 2. Verify zero CRLF endings across all tracked files
+! grep -rn $'\r' workers/ docs/ wrangler.toml package.json
+
+# 3. Run local Wrangler dev worker (after installing devDependencies)
+npm install && npm run dev
+```
+
+---
+
+## 6. Ortam, Ağ (`42161`) ve Güvenlik Yapılandırma Matrisi
+
+| Yapılandırma Anahtarı / Parametre | Kapsam / Ağ Düzlemi | Operasyonel Rol ve Güvenlik Sınırı |
+| :--- | :--- | :--- |
+| `METARANG_SSO_SECRET` (Secret) | `workers/index.ts:15` | CRITICAL (`SEC-DAO-01`): Declared in `Env` interface but **0 references** in code—must enforce JWT/HMAC auth on every POST. |
+| `GITHUB_DISPATCH_TOKEN` (Secret) | `workers/index.ts:14,588` | Fine-grained PAT for `repository_dispatch`; `alarm()` ignores HTTP errors and targets deleted listener on legacy `iranpsc`. |
+| `GITHUB_OWNER` / `GITHUB_DAO_REPO` | `wrangler.toml:21-22` | Stale legacy `iranpsc` / `Metaverse-Rang-Public-Decision-DAO`—must migrate to `WORLD-OF-METARANG` / `dao-governance`. |
+| `PSC_ADVISORS_CREATOR_SHARE_RATIO` | `wrangler.toml:23` (`0.50`) | Declarative `50%` PSC Advisors pool ratio (not read by `workers/index.ts`, emitted only as string constant at line 610). |
+| `COOLDOWN_SECONDS` / `MIN_VOTE_UNIT` | `wrangler.toml:24-25` (`60` / `1`) | Hardcoded in `workers/index.ts:427,446` rather than read from `env`. |
+| `TELEGRAM_BOT_TOKEN` / `BALE_BOT_TOKEN` | `workers/index.ts:16-17` | Declared optional in `Env` and currently unused; multi-channel routing should delegate via `github-bale-router` RPC. |
+
+---
+
+## 7. Sıfır-Aşım 4 Kapılı `ci-actions@v2` Yönetişimi ve Aktif Denetim Bulguları
+
+### 7.1 Dört Zorunlu Sıfır-Aşım CI/CD Sert Kapısı
+
+| Sert Kapı | Yeniden Kullanılabilir İş Akışı (`ci-actions@v2`) | Deterministik Uygulama Kapsamı |
+| :--- | :--- | :--- |
+| Kapı 1: `governance` | `reusable-pr-governance.yml@v2` | Conventional Commit PR başlığını, `Signed-off-by` DCO imzasını, `Citizen-ID` (`HM-\d{4,10}`), `Task-UID` ve `Closes WORLD-OF-METARANG/<repo>#<num>` bağlantısını doğrular. |
+| Kapı 2: `auto-ci` + `domain-pr-gates` | `reusable-auto-ci.yml@v2` ve `reusable-domain-pr-gates.yml@v2` | Yığın tespiti, Foundry/Hardhat/Node/JSON/TOML doğrulaması, ABI şema kontrolleri ve katı LF satır sonu denetimi yürütür. |
+| Kapı 3: `security-gate` | `reusable-security-gate.yml@v2` | Sıfır-Aşım politikası altında Gitleaks sır taraması, Semgrep SAST, Trivy bağımlılık/CVE taraması, 40 karakterlik Action SHA sabitlemesi ve AI Red-Team denetimi çalıştırır. |
+| Kapı 4: `ai-spec-gate` | `reusable-ai-spec-gate.yml@v2` | PR farkını bağlı `task-hub` zorunlu şartnamesine ve iki dilli `docs/tasks/<TASK-UID>/README.md` teslim belgesine karşı satır satır denetler. |
+
+### 7.2 Aktif Akıllı Sözleşme, `sharp-edges`, `insecure-defaults` ve CI İzleme Listesi (`AUDIT-v2026.12.19-R3`)
+
+| Bulgu Kimliği | Önem | Dosya:Satır Çapası ve Commit Atfı | Doğrulanmış Adli Kanıt ve Etki |
+| :--- | :---: | :--- | :--- |
+| `SEC-DAO-01` | **CRITICAL** | `workers/index.ts:15,243-292,362-418,632-703` (`4ccf2fb | 2026-10-18 | Hossein Ghadiri | Add core functionality for MetaRang DAO`) | **Complete authentication & tier bypass (`METARANG_SSO_SECRET` unused; self-asserted caller identity & Tier-13 forging)** — `Env.METARANG_SSO_SECRET` (line 15) is never referenced anywhere in `workers/index.ts`. Both `POST /public-decision/register` (lines 243-260) and `POST /public-decision/vote` (lines 362-383) accept `ssoConnected`, `citizenId`, `walletAddress`, `creatorLevel`, and `voterLevel` directly from unauthenticated JSON request bodies without verifying an SSO JWT, HMAC signature, EIP-712 wallet signature, or on-chain citizen level. Any anonymous caller can mint unlimited Tier-13 Legislator (`16,369`-unit) votes on first request or crash the Durable Object (`500`) by passing out-of-range levels (`GOVERNANCE_TIERS[level]` unvalidated). |
+| `SEC-DAO-02` | **HIGH** | `workers/index.ts:211-214,311,342,373,479,549-614; wrangler.toml:21-22` (`4ccf2fb | 2026-10-18 | Hossein Ghadiri; 0e72210 | 2026-10-18 | Hossein Ghadiri; b0c713c | 2026-12-08 | Hossein Ghadiri`) | **Unauthenticated decision overwrite, untrusted `ipHash` anti-collusion bypass, `FLAGGED_COLLUSION` deadlock & dead dispatch target** — `/public-decision/register` overwrites `decision:${decisionId}` unconditionally without checking whether the decision already exists; `/public-decision/vote` trusts client-supplied `ipHash` instead of hashing `CF-Connecting-IP` (bypassing `maxSameIp >= 5` Sybil detection) and maps any non-`POSITIVE` direction to `NEGATIVE`; `alarm()` leaves `creator.activeCreatedDecisionId` locked forever when `collusionRiskScore >= 0.75` (`FLAGGED_COLLUSION`) with no arbitration unlock endpoint; margin checks `>` (`0.0001`) instead of charter `>= 1` unit; and `repository_dispatch` ignores HTTP errors while posting to legacy `iranpsc/Metaverse-Rang-Public-Decision-DAO` whose listener workflow was deleted in `b0c713c`. |
+| `SEC-DAO-03` | **HIGH** | `workers/index.ts:33-47,162-181,660-696 vs contracts-citizen-levels/HadETasarEngine.sol:302-317 & token-psd/PSD.sol:145-216` (`4ccf2fb | 2026-10-18 | Hossein Ghadiri | Add core functionality for MetaRang DAO`) | **Prompt-injectable fail-open AI guardrail & three-way governance split (zero on-chain Governor/Timelock/Snapshot)** — Lines 667-695 interpolate raw user `title` and `specification` into `@cf/meta/llama-3.1-8b-instruct` (prompt-injection surface) and fail open on any exception or malformed JSON (`catch (aiErr) {}`). On-chain governance is fragmented with zero `TimelockController`, zero `ERC20Votes` snapshot protection, a global singleton DO bottleneck (`GLOBAL_METARANG_DAO_V2`), Tier-13 capacity drift (`16,369` vs `16,896` in `HadETasarEngine.sol`), and an incompatible `SimpleDAO` inside `token-psd/PSD.sol`. |
+| `SEC-DAO-04` | **MEDIUM** | `package.json; wrangler.toml:4,21-22; docs/DELEGATION_CHARTER.md:51-86; .github/workflows/metarang-core.yml:34` (`e5cd8d2 | 2026-10-18 | Hossein Ghadiri; 4c52403 | 2026-10-18 | Hossein Ghadiri; 6030b4f | 2026-12-17 | hosseinqadiri`) | **Zero automated tests, missing `tsconfig.json`/`package-lock.json`, public `workers_dev = true`, broken charter links & CI queue drift** — Zero unit/integration tests and no `lint`/`typecheck`/`test` scripts exist in `package.json` (no `tsconfig.json` or `package-lock.json`); `wrangler.toml:4` leaves `workers_dev = true` exposing the unauthenticated endpoint publicly; `docs/DELEGATION_CHARTER.md` contains raw citation markers and malformed markdown links inside JSON; and `.github/workflows/metarang-core.yml:34` sets `ai-spec-gate.needs: [governance]` instead of `[governance, security-gate]`. |
+
+---
+
+## 8. `task-hub` Issue-First İş Akışı, XP Atfı ve 5 Yönetişim Kasası
+
+40 depolu **MetaRang Evreni (WORLD-OF-METARANG)** ekosistemindeki her akıllı sözleşme, yönetişim işçisi, ABI veya dokümantasyon değişikliği `WORLD-OF-METARANG/task-hub` tarafından yönetilen tek giriş noktalı katı bir yaşam döngüsünü izler. `main` dalına doğrudan push yasaktır. Katılımcılar herhangi bir dalı push etmeden önce yerel Sub-Issues API aracılığıyla alt Issue bağlantısını kurar, her commit'i DCO (`git commit -s`) ile imzalar, çıktıları `docs/tasks/<TASK-UID>/README.md` dosyasında belgeler ve 4 bölümlü XP Ledger şablonuyla PR açar. Birleştirme sonrasında `task-hub`, `GOV-PROTO-2026-001` uyarınca doğrulanmış mühendislik XP'sini hesaplar ve Bale çalışma grubuna imzalı makbuz yayınlar.
+
+**Senkronize 5 Yönetişim Kasası Arşivi (`AUDIT-v2026.12.19-R3` · `40/40 COMPLETE` Kapsam):**
+- **Vault 1 (`audit-engine`):** `catalog/blockchain-cryptography/dao-governance/FORENSIC_DOSSIER.md` & `technical-analysis.json` (`v2.3.0`)
+- **Vault 2 (`code-graph`):** `snapshots/repos/dao-governance.symbols.json` (`14` entries)
+- **Vault 3 (`repo-topology`):** `topology/agents-guides/dao-governance.GEMINI.md` (mirrored to root `GEMINI.md`)
+- **Vault 4 (`executive-specs`):** `architecture/dossiers/blockchain-cryptography/dao-governance-charter.md`
+- **Vault 5 (`metarang-media`):** `geo-dossiers/dao-governance.md` (`Schema.org/SoftwareSourceCode`)
+
+</div>
