@@ -1,15 +1,18 @@
 <!-- METARANG-7LANG-HEADER-START -->
-<div dir="ltr" lang="en-US" itemscope itemtype="https://schema.org/SoftwareSourceCode">
+<!-- METARANG-DOC-REV: 2026-12-20T20:32:07Z | 58f241930d7c -->
+<div itemscope itemtype="https://schema.org/SoftwareSourceCode">
   <meta itemprop="name" content="WORLD-OF-METARANG / dao-governance" />
   <meta itemprop="codeRepository" content="https://github.com/WORLD-OF-METARANG/dao-governance" />
   <meta itemprop="programmingLanguage" content="TypeScript 5.7.2 + Cloudflare Workers (`wrangler@^3.109.0`) + Durable Objects SQLite (`ImpactEngineDO`) + Cloudflare Workers AI (`@cf/meta/llama-3.1-8b-instruct`) + GitHub Discussions / `repository_dispatch` bridge" />
   <meta itemprop="version" content="AUDIT-v2026.12.19-R3" />
   <meta itemprop="inLanguage" content="en-US" />
+</div>
 
 ![Audit Version](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-audit-version.svg) ![40-Repo Readiness](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-stability.svg) ![8 Operational Flows](https://raw.githubusercontent.com/WORLD-OF-METARANG/audit-engine/main/badges/org-operational-flows.svg)
 
 **Official Languages (7/7):** [English](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/README.md) · [فارسی](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.fa.md) · [العربية](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.ar.md) · [Русский](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.ru.md) · [简体中文](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.zh.md) · [Türkçe](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.tr.md) · [日本語](https://github.com/WORLD-OF-METARANG/dao-governance/blob/main/docs/i18n/README.ja.md)
-> **Governance Role (`blockchain-cryptography` · `REPO-037`):** Off-chain edge consensus, 13-tier **Had-e-Tasar** (Impact Limit) engine, and automated GitHub delegation bridge for **World of MetaRang** (`REPO-037`, `Metaverse-Rang-Public-Decision-DAO`). Implemented entirely as a Cloudflare Worker + SQLite Durable Object (`workers/index.ts`, `704` LOC, `ImpactEngineDO`) with Workers AI (`@cf/meta/llama-3.1-8b-instruct`) semantic tier validation and **zero on-chain Solidity Governor/Timelock/ERC20Votes contracts** on disk. Four-layer forensics uncovered **1 CRITICAL & 2 HIGH defects**: `SEC-DAO-01` (**CRITICAL** — `Env.METARANG_SSO_SECRET` is declared at line 15 and never verified anywhere; self-asserted `ssoConnected`, `citizenId`, `walletAddress`, and `voterLevel: 13` let any anonymous caller forge unlimited Tier-13 Legislator `16,369`-unit votes), `SEC-DAO-02` (**HIGH** — unconditional overwrite of active `decision:${decisionId}`, untrusted client `ipHash` bypassing Sybil detection, permanent creator deadlock on `FLAGGED_COLLUSION`, `> 0` vs `>= 1` margin, and dead `iranpsc` `repository_dispatch` target), and `SEC-DAO-03` (**HIGH** — prompt-injectable fail-open AI guardrail and 3-way governance split vs `contracts-citizen-levels/HadETasarEngine.sol` `16,896` & `token-psd/PSD.sol` `SimpleDAO`).
+
+> **Architectural Role (`blockchain-cryptography` · `REPO-037`):** Decentralized Autonomous Organization (DAO) smart contracts and governance infrastructure for Metaverse Rang, enabling citizen proposal management and transparent on-chain public voting.
 <!-- METARANG-7LANG-HEADER-END -->
 
 # `WORLD-OF-METARANG / dao-governance` (Public Decision DAO — Edge Consensus & `Had-e-Tasar` Engine v2.0)
@@ -211,5 +214,3 @@ Every smart-contract, governance worker, ABI, or documentation change across the
 - **Vault 3 (`repo-topology`):** `topology/agents-guides/dao-governance.GEMINI.md` (mirrored to root `GEMINI.md`)
 - **Vault 4 (`executive-specs`):** `architecture/dossiers/blockchain-cryptography/dao-governance-charter.md`
 - **Vault 5 (`metarang-media`):** `geo-dossiers/dao-governance.md` (`Schema.org/SoftwareSourceCode`)
-
-</div>
